@@ -19,6 +19,8 @@ GoReleaser — see `make release` below.
 
 ## Research a domain
 
+![query demo](docs/media/query.gif)
+
 ```
 domainbitch query easleyowl.ca
 domainbitch query easleyowl.ca --verbose   # adds raw whois text + all DNS detail
@@ -38,6 +40,8 @@ price.
 
 ## Purchase a domain (safely)
 
+![purchase dry-run demo](docs/media/purchase.gif)
+
 ```
 domainbitch purchase easleyowl.ca --dry-run   # validate + price only. no changes.
 domainbitch purchase easleyowl.ca             # interactive [y/N] confirmation
@@ -50,6 +54,8 @@ non-GET request. Real purchases always require `--yes` or an explicit
 interactive confirmation.
 
 ## Brainstorm domains from an idea (LLM)
+
+![brainstorm demo](docs/media/brainstorm.gif)
 
 ```
 echo "A document management system based in Canada" | domainbitch
@@ -114,6 +120,14 @@ Adding a registrar is one package implementing `registrar.Registrar`
 (`Name`, `Check`, `Purchase`) — see `pkg/registrar/registrar.go`. The
 `DryRun` contract is documented on the interface: no mutating calls in
 dry-run mode, ever.
+
+## Demos
+
+The GIFs above are real recordings, captured with [vhs](https://github.com/charmbracelet/vhs)
+from the tape files in `docs/media/` (`vhs docs/media/query.tape`, etc.).
+Registrar and LLM credentials were sourced from 1Password via
+[`openv`](https://github.com/agilesyndrome/openv) — the terminal
+recordings contain only research output, never credentials.
 
 ## Development
 
