@@ -19,12 +19,12 @@ GoReleaser — see `make release` below.
 
 ## Research a domain
 
-![query demo](docs/media/query.gif)
+![query demo](docs/media/query.png)
 
 ```
-domainbitch query easleyowl.ca
-domainbitch query easleyowl.ca --verbose   # adds raw whois text + all DNS detail
-domainbitch query easleyowl.ca --json      # machine-readable contract
+domainbitch query example.com
+domainbitch query example.com --verbose   # adds raw whois text + all DNS detail
+domainbitch query example.com --json      # machine-readable contract
 ```
 
 `query` shows DNS (NS, MX, A), the whois summary, and a verdict:
@@ -40,12 +40,12 @@ price.
 
 ## Purchase a domain (safely)
 
-![purchase dry-run demo](docs/media/purchase.gif)
+![purchase dry-run demo](docs/media/purchase.png)
 
 ```
-domainbitch purchase easleyowl.ca --dry-run   # validate + price only. no changes.
-domainbitch purchase easleyowl.ca             # interactive [y/N] confirmation
-domainbitch purchase easleyowl.ca --yes       # script it, skip the prompt
+domainbitch purchase example.com --dry-run   # validate + price only. no changes.
+domainbitch purchase example.com             # interactive [y/N] confirmation
+domainbitch purchase example.com --yes       # script it, skip the prompt
 ```
 
 `--dry-run` makes **zero mutating calls** to the registrar API — it is
@@ -55,7 +55,7 @@ interactive confirmation.
 
 ## Brainstorm domains from an idea (LLM)
 
-![brainstorm demo](docs/media/brainstorm.gif)
+![brainstorm demo](docs/media/brainstorm.png)
 
 ```
 echo "A document management system based in Canada" | domainbitch
@@ -112,7 +112,7 @@ import (
 	_ "github.com/agilesyndrome/domainbitch/pkg/registrar/cloudflare"
 )
 
-res := domain.Query(ctx, net.DefaultResolver, &net.Dialer{}, nil, "easleyowl.ca", false)
+res := domain.Query(ctx, net.DefaultResolver, &net.Dialer{}, nil, "example.com", false)
 fmt.Println(res.Verdict, res.Reasons)
 ```
 
@@ -123,11 +123,12 @@ dry-run mode, ever.
 
 ## Demos
 
-The GIFs above are real recordings, captured with [vhs](https://github.com/charmbracelet/vhs)
+The screenshots above are real captures, taken with [vhs](https://github.com/charmbracelet/vhs)
 from the tape files in `docs/media/` (`vhs docs/media/query.tape`, etc.).
 Registrar and LLM credentials were sourced from 1Password via
 [`openv`](https://github.com/agilesyndrome/openv) — the terminal
-recordings contain only research output, never credentials.
+captures contain only research output, never credentials. The purchase
+demo uses a purchasable domain, since example.com cannot be bought.
 
 ## Development
 

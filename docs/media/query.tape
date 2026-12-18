@@ -2,13 +2,13 @@ Output query.gif
 Set Theme "Dracula"
 Set FontSize 15
 Set Width 1200
-Set Height 600
+Set Height 700
 Set TypingSpeed 40ms
 
-Type "openv domainbitch query papertrail.ca"
+Type "clear"
 Enter
-Sleep 4s
+Sleep 500ms
 
-Type "openv domainbitch query owl-easley.ca"
+Type "openv domainbitch query example.com"
 Enter
-Sleep 4s
+Sleep 8s
