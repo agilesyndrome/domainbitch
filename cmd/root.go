@@ -31,7 +31,7 @@ func newRootCmd(o *options) *cobra.Command {
 				if idea == "" {
 					return c.Help()
 				}
-				return runBrainstorm(c, *o, "", 8, idea)
+				return runBrainstorm(c, *o, "", 8, "", idea)
 			}
 			return c.Help()
 		},

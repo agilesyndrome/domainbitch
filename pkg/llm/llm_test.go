@@ -33,7 +33,7 @@ func TestSuggest(t *testing.T) {
 		t.Fatalf("NewFromEnv: %v", err)
 	}
 	c.sleep = func(time.Duration) {} // never sleep in tests
-	domains, err := c.Suggest(context.Background(), "A document management system based in Canada", 8)
+	domains, err := c.Suggest(context.Background(), "", "A document management system based in Canada", 8)
 	if err != nil {
 		t.Fatalf("Suggest: %v", err)
 	}
@@ -57,6 +57,9 @@ func TestSuggest(t *testing.T) {
 	if sent.Model != DefaultModel {
 		t.Errorf("model = %s, want %s", sent.Model, DefaultModel)
 	}
+	if sent.Messages[0].Content != DefaultSystemPrompt {
+		t.Error("empty system prompt did not fall back to DefaultSystemPrompt")
+	}
 	if len(sent.Messages) != 2 || sent.Messages[1].Content == "" {
 		t.Errorf("messages = %+v, want system+user with the idea", sent.Messages)
 	}
@@ -77,7 +80,7 @@ func TestSuggestFencedReply(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewFromEnv: %v", err)
 	}
-	domains, err := c.Suggest(context.Background(), "idea", 1)
+	domains, err := c.Suggest(context.Background(), "", "idea", 1)
 	if err != nil {
 		t.Fatalf("Suggest: %v", err)
 	}
@@ -110,7 +113,7 @@ func TestSuggestAuthError(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewFromEnv: %v", err)
 	}
-	if _, err := c.Suggest(context.Background(), "idea", 1); err == nil || !strings.Contains(err.Error(), "authorization") {
+	if _, err := c.Suggest(context.Background(), "", "idea", 1); err == nil || !strings.Contains(err.Error(), "authorization") {
 		t.Errorf("Suggest error = %v, want authorization failure", err)
 	}
 }

@@ -5,27 +5,35 @@ import (
 	"context"
 	"net"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/agilesyndrome/domainbitch/pkg/domain"
+	"github.com/agilesyndrome/domainbitch/pkg/llm"
 	"github.com/agilesyndrome/domainbitch/pkg/whois"
 )
 
 // fakeLLM is the suggester seam: fixed suggestions, no side effects.
-type fakeLLM struct{ domains []string }
+type fakeLLM struct {
+	domains []string
+	got     string // system prompt received, for assertions
+}
 
-func (f fakeLLM) Suggest(context.Context, string, int) ([]string, error) {
+func (f *fakeLLM) Suggest(_ context.Context, system, _ string, n int) ([]string, error) {
+	f.got = system
 	return f.domains, nil
 }
-func (f fakeLLM) Model() string { return "fake-mini" }
+func (f *fakeLLM) Model() string { return "fake-mini" }
 
-func withLLM(t *testing.T, domains []string) {
+func withLLM(t *testing.T, domains []string) *fakeLLM {
 	t.Helper()
+	fake := &fakeLLM{domains: domains}
 	oldLLM, oldTTY := newLLM, openTTY
-	newLLM = func() (suggester, error) { return fakeLLM{domains: domains}, nil }
+	newLLM = func() (suggester, error) { return fake, nil }
 	openTTY = func() (*os.File, error) { return nil, os.ErrNotExist } // non-interactive
 	t.Cleanup(func() { newLLM, openTTY = oldLLM, oldTTY })
+	return fake
 }
 
 // availableSeams makes every domain look free: no DNS, "no match" whois.
@@ -145,3 +153,42 @@ func (h *hostResolver) LookupNS(_ context.Context, host string) ([]*net.NS, erro
 // The whois dialer seam must be safe to share across goroutines; exercised
 // implicitly above via queryCandidates' concurrent Query calls.
 var _ whois.Dialer = (*fakeDialer)(nil)
+
+func TestShowSystemPrompt(t *testing.T) {
+	buf := &bytes.Buffer{}
+	c := newBrainstormCmd(&options{})
+	c.SetOut(buf)
+	c.SetArgs([]string{"--show-system-prompt"})
+	if err := c.Execute(); err != nil {
+		t.Fatalf("execute: %v", err)
+	}
+	if got, want := strings.TrimSpace(buf.String()), llm.DefaultSystemPrompt; got != want {
+		t.Errorf("--show-system-prompt = %q, want the default prompt", got)
+	}
+}
+
+func TestSystemPromptFromFile(t *testing.T) {
+	fake := withLLM(t, []string{"docvault.ca"})
+	availableSeams(t)
+	promptFile := filepath.Join(t.TempDir(), "custom-prompt.txt")
+	custom := "Only suggest .io domains, maximum 7 characters."
+	if err := os.WriteFile(promptFile, []byte(custom), 0o600); err != nil {
+		t.Fatalf("write prompt file: %v", err)
+	}
+
+	runBrainstormCmd(t, "--system-prompt", promptFile)
+	if fake.got != custom {
+		t.Errorf("system prompt sent to LLM = %q, want %q", fake.got, custom)
+	}
+}
+
+func TestSystemPromptMissingFile(t *testing.T) {
+	c := newBrainstormCmd(&options{})
+	c.SetOut(&bytes.Buffer{})
+	c.SetIn(strings.NewReader("idea\n"))
+	c.SetArgs([]string{"--system-prompt", "/nonexistent/prompt.txt"})
+	err := c.Execute()
+	if err == nil || !strings.Contains(err.Error(), "read system prompt") {
+		t.Errorf("error = %v, want read system prompt failure", err)
+	}
+}

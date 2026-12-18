@@ -37,7 +37,8 @@ type brainstormJSON struct {
 
 func newBrainstormCmd(o *options) *cobra.Command {
 	var count int
-	var registrarName string
+	var registrarName, systemPromptPath string
+	var showSystemPrompt bool
 	c := &cobra.Command{
 		Use:   "brainstorm [idea]",
 		Short: "Turn a project idea into domain candidates: LLM suggests, domainbitch researches",
@@ -47,6 +48,15 @@ func newBrainstormCmd(o *options) *cobra.Command {
 			"you pick a domain and confirm, exactly like `purchase`.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(c *cobra.Command, args []string) error {
+			// --show-system-prompt: dump the prompt for customization, exit.
+			if showSystemPrompt {
+				_, err := fmt.Fprintln(c.OutOrStdout(), llm.DefaultSystemPrompt)
+				return err
+			}
+			system, err := readSystemPrompt(systemPromptPath)
+			if err != nil {
+				return err
+			}
 			idea, err := readIdea(c, args)
 			if err != nil {
 				return err
@@ -54,18 +64,32 @@ func newBrainstormCmd(o *options) *cobra.Command {
 			if idea == "" {
 				return errors.New("no idea given: pass it as an argument or pipe it on stdin")
 			}
-			return runBrainstorm(c, *o, registrarName, count, idea)
+			return runBrainstorm(c, *o, registrarName, count, system, idea)
 		},
 	}
 	c.Flags().IntVar(&count, "count", 8, "number of domain suggestions to request")
 	c.Flags().StringVar(&registrarName, "registrar", "", "registrar plugin for purchase checks (default: the only registered one)")
+	c.Flags().BoolVar(&showSystemPrompt, "show-system-prompt", false, "print the system prompt used for suggestions and exit")
+	c.Flags().StringVar(&systemPromptPath, "system-prompt", "", "file with a custom system prompt (start from --show-system-prompt output)")
 	return c
+}
+
+// readSystemPrompt loads a custom prompt file; empty path means the default.
+func readSystemPrompt(path string) (string, error) {
+	if path == "" {
+		return "", nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("read system prompt: %w", err)
+	}
+	return strings.TrimSpace(string(data)), nil
 }
 
 // runBrainstorm is the whole flow: suggest → validate → research → table →
 // pick / re-roll / quit. The only purchase path is runPurchaseFlow, which
 // still demands an explicit y/N — the LLM never buys.
-func runBrainstorm(c *cobra.Command, o options, registrarName string, count int, idea string) error {
+func runBrainstorm(c *cobra.Command, o options, registrarName string, count int, system, idea string) error {
 	ctx := c.Context()
 	out := c.OutOrStdout()
 	reg := pickRegistrar(c, registrarName)
@@ -83,7 +107,7 @@ func runBrainstorm(c *cobra.Command, o options, registrarName string, count int,
 		if err != nil {
 			return err
 		}
-		raw, err := client.Suggest(ctx, idea, count)
+		raw, err := client.Suggest(ctx, system, idea, count)
 		if err != nil {
 			return err
 		}

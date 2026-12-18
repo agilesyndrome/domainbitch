@@ -75,6 +75,14 @@ export LLM_API_KEY=... LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=llama3
 
 `--json` prints `{idea, model, results}` without prompts.
 
+Customize the suggestion prompt:
+
+```
+domainbitch brainstorm --show-system-prompt > custom-prompt.txt
+# edit custom-prompt.txt, then:
+domainbitch brainstorm --system-prompt custom-prompt.txt "my idea"
+```
+
 ### Registrar configuration
 
 Credentials come from the environment:
