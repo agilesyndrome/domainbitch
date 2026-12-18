@@ -1,0 +1,37 @@
+version: 2
+
+project_name: domainbitch
+
+builds:
+  - main: .
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X github.com/agilesyndrome/domainbitch/cmd.Version={{.Version}}
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+
+# Homebrew is ready but disabled until a tap repository exists; flip
+# skip_upload to false and point repository at the real tap.
+homebrew_casks:
+  - skip_upload: true
+    repository:
+      owner: agilesyndrome
+      name: homebrew-tap
+    homepage: "https://github.com/agilesyndrome/domainbitch"
+    description: "Research and purchase domains: whois, DNS and registrar lookups"

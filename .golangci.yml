@@ -1,0 +1,14 @@
+version: "2"
+
+linters:
+  # defaults already include errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - misspell
+  settings:
+    errcheck:
+      # Pretty rendering is best-effort: a closed pipe must not crash a
+      # report mid-print. JSON/code paths check their write errors.
+      exclude-functions:
+        - fmt.Fprintln
+        - fmt.Fprintf
+        - fmt.Fprint

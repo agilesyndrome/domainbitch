@@ -1,0 +1,25 @@
+{
+  "domain": "example.test",
+  "parts": {
+    "input": "example.test",
+    "host": "example.test",
+    "sld": "example",
+    "tld": "test",
+    "etldPlus1": "example.test"
+  },
+  "dns": {
+    "domain": "example.test",
+    "ns": [{ "host": "ns1.example.test" }],
+    "mx": [],
+    "a": []
+  },
+  "whois": {
+    "registrar": "Example Registrar, LLC",
+    "created": "2020-01-01",
+    "expires": "2027-01-01",
+    "statuses": ["ok"],
+    "nameServers": ["ns1.example.test"]
+  },
+  "verdict": "registered",
+  "reasons": ["DNS records exist", "whois record found"]
+}

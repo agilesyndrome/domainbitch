@@ -1,0 +1,37 @@
+{
+  "domain": "easleyowl.ca",
+  "parts": {
+    "input": "easleyowl.ca",
+    "host": "easleyowl.ca",
+    "sld": "easleyowl",
+    "tld": "ca",
+    "etldPlus1": "easleyowl.ca"
+  },
+  "dns": {
+    "domain": "easleyowl.ca",
+    "ns": [
+      { "host": "ns1.easleyowl.ca" },
+      { "host": "ns2.easleyowl.ca" }
+    ],
+    "mx": [
+      { "host": "mail.easleyowl.ca", "priority": 10 }
+    ],
+    "a": [
+      { "ip": "203.0.113.7" }
+    ]
+  },
+  "whois": {
+    "registrar": "Example Registrars Inc.",
+    "created": "2020/04/01",
+    "expires": "2027/04/01",
+    "statuses": ["autoRenewPeriod"],
+    "nameServers": ["ns1.easleyowl.ca", "ns2.easleyowl.ca"],
+    "attributes": {
+      "domain name": "easleyowl.ca",
+      "registrant name": "Easley Owl"
+    }
+  },
+  "verdict": "registered",
+  "reasons": ["DNS records exist", "whois record found"],
+  "registrarNote": "domain already registered — registrar check skipped"
+}

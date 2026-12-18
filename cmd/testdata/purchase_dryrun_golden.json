@@ -1,0 +1,7 @@
+{
+  "domain": "easleyowl.ca",
+  "registrar": "fake",
+  "dryRun": true,
+  "price": { "amount": 9.77, "currency": "USD" },
+  "message": "dry run: would register easleyowl.ca at 9.77 USD"
+}

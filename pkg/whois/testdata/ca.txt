@@ -1,0 +1,7 @@
+Domain name: easleyowl.ca
+Domain status: autoRenewPeriod
+Name server: ns1.easleyowl.ca ns2.easleyowl.ca
+Registrar: Example Registrars Inc.
+Registrant Name: Easley Owl
+Creation date: 2020/04/01
+Registry expiry date: 2027/04/01
