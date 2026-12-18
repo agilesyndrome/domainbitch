@@ -185,3 +185,51 @@ func priceString(p *registrar.Price) string {
 	}
 	return fmt.Sprintf("%.2f %s", p.Amount, p.Currency)
 }
+
+// RenderBrainstorm writes the brainstorm table: one row per suggested
+// domain with its verdict and registrar price. JSON callers use Render's
+// JSON fallback on their own struct instead.
+func RenderBrainstorm(w io.Writer, idea, model string, results []domain.QueryResult, hidden int) error {
+	e := errlessWriter{w}
+	header, dim, good, warn, _ := styles(w)
+	fmt.Fprintf(e, "%s %s\n", header.Render("◆ domain ideas"), dim.Render("model "+model))
+	fmt.Fprintf(e, "  %s\n", dim.Render("\""+truncate(idea, 70)+"\""))
+	fmt.Fprintln(e)
+	width := len("#")
+	for _, r := range results {
+		if len(r.Domain) > width {
+			width = len(r.Domain)
+		}
+	}
+	fmt.Fprintf(e, "  %-2s %-*s  %-10s  %s\n", "#", width, "domain", "verdict", "price")
+	for i, r := range results {
+		// pad before styling so ANSI codes never break column alignment
+		verdict := verdictStyle(good, warn, dim, header, r.Verdict).Render(fmt.Sprintf("%-10s", string(r.Verdict)))
+		fmt.Fprintf(e, "  %-2d %-*s  %s  %s\n", i+1, width, r.Domain, verdict, priceLabel(r))
+	}
+	fmt.Fprintln(e)
+	if hidden > 0 {
+		fmt.Fprintf(e, "  %s\n", dim.Render(fmt.Sprintf("%d suggestion(s) hidden — registered, unverifiable or invalid", hidden)))
+	}
+	dot := dim.Render("·")
+	fmt.Fprintf(e, "  %s pick a number to buy (asks y/N first) %s r = re-roll %s anything else quits\n", dot, dot, dot)
+	return nil
+}
+
+// priceLabel is the brainstorm table's price column.
+func priceLabel(r domain.QueryResult) string {
+	if r.Purchasability == nil {
+		return "—"
+	}
+	if r.Purchasability.Price == nil {
+		return r.Purchasability.Message
+	}
+	return priceString(r.Purchasability.Price)
+}
+
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n-1] + "…"
+}

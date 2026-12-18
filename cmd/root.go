@@ -22,12 +22,23 @@ func newRootCmd(o *options) *cobra.Command {
 		Use:   "domainbitch",
 		Short: "Research and purchase domains: whois, DNS and registrar lookups",
 		RunE: func(c *cobra.Command, args []string) error {
+			// echo "my project idea" | domainbitch → brainstorm flow
+			if len(args) == 0 && stdinIsPiped() {
+				idea, err := readIdea(c, nil)
+				if err != nil {
+					return err
+				}
+				if idea == "" {
+					return c.Help()
+				}
+				return runBrainstorm(c, *o, "", 8, idea)
+			}
 			return c.Help()
 		},
 	}
 	root.PersistentFlags().BoolVar(&o.JSON, "json", false, "emit machine-readable JSON instead of pretty output")
 	root.PersistentFlags().BoolVar(&o.Verbose, "verbose", false, "include raw data (full whois text, all DNS records)")
-	root.AddCommand(newQueryCmd(o), newPurchaseCmd(o), newVersionCmd(o))
+	root.AddCommand(newQueryCmd(o), newPurchaseCmd(o), newBrainstormCmd(o), newVersionCmd(o))
 	return root
 }
 

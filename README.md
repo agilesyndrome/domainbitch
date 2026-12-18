@@ -49,6 +49,32 @@ contractually enforced in the SDK and proven by unit tests that fail on any
 non-GET request. Real purchases always require `--yes` or an explicit
 interactive confirmation.
 
+## Brainstorm domains from an idea (LLM)
+
+```
+echo "A document management system based in Canada" | domainbitch
+domainbitch brainstorm "A document management system based in Canada"   # same, explicit
+```
+
+The LLM suggests candidate domains; invalid or duplicate ones are dropped,
+and each survivor gets the full DNS + whois + registrar research. The result
+is a table of domains with verdicts and prices, then:
+
+- pick a **number** to buy — this runs the normal `purchase` flow (dry-run
+  pricing, then an explicit `[y/N]`; the LLM never buys anything, ever)
+- press **r** to re-roll (fresh suggestions)
+- anything else quits
+
+```
+export OPENROUTER_API_KEY=...            # OpenRouter (default model: openai/gpt-4o-mini)
+export LLM_MODEL=openai/gpt-4o-mini      # any other model
+
+# or point at any OpenAI-compatible endpoint:
+export LLM_API_KEY=... LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=llama3
+```
+
+`--json` prints `{idea, model, results}` without prompts.
+
 ### Registrar configuration
 
 Credentials come from the environment:

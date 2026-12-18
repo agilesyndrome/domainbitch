@@ -21,6 +21,7 @@ import (
 // ---- DNS seam ----
 
 type mockResolver struct {
+	mu    sync.Mutex
 	ns    []*net.NS
 	mx    []*net.MX
 	ips   []net.IP
@@ -29,6 +30,8 @@ type mockResolver struct {
 }
 
 func (m *mockResolver) LookupNS(_ context.Context, _ string) ([]*net.NS, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.calls = append(m.calls, "ns")
 	if m.err != nil {
 		return nil, m.err
@@ -37,6 +40,8 @@ func (m *mockResolver) LookupNS(_ context.Context, _ string) ([]*net.NS, error) 
 }
 
 func (m *mockResolver) LookupMX(_ context.Context, _ string) ([]*net.MX, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.calls = append(m.calls, "mx")
 	if m.err != nil {
 		return nil, m.err
@@ -45,6 +50,8 @@ func (m *mockResolver) LookupMX(_ context.Context, _ string) ([]*net.MX, error) 
 }
 
 func (m *mockResolver) LookupIPAddr(_ context.Context, _ string) ([]net.IPAddr, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.calls = append(m.calls, "a")
 	if m.err != nil {
 		return nil, m.err
